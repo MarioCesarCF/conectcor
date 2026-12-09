@@ -2,7 +2,7 @@
 
 Jogo de tabuleiro em um único `index.html` (sem build, sem dependências locais) para jogar em
 família: mesmo aparelho, contra o computador (3 níveis) ou online pela internet.
-Publicado no GitHub Pages: https://mariocesarcf.github.io/liga-cores/
+Publicado no GitHub Pages: https://mariocesarcf.github.io/conectcor/
 
 ## Stack, contra os defaults
 

@@ -3,7 +3,7 @@
 Jogo de tabuleiro para jogar em família: coloque pares de peças coloridas imaginando as linhas
 entre elas e, quando achar que o tabuleiro não tem mais solução, grite **“Impossível!”**.
 
-**Jogar:** https://mariocesarcf.github.io/liga-cores/
+**Jogar:** https://mariocesarcf.github.io/conectcor/
 
 - Dois jogadores no mesmo aparelho, contra o computador (fácil, médio, difícil) ou online pela
   internet (cada um no seu aparelho, com plateia).
