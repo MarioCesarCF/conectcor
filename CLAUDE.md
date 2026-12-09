@@ -10,6 +10,7 @@ Publicado no GitHub Pages: https://mariocesarcf.github.io/conectcor/
 |---|---|---|
 | Estrutura | framework, bundler, vários arquivos | um `index.html` com CSS e JS embutidos |
 | Online | servidor próprio, WebSocket | WebRTC P2P via PeerJS (CDN unpkg, versão fixada); o aparelho de quem cria a sala é o anfitrião e roda o jogo |
+| PWA | framework de PWA, build | `manifest.webmanifest` + `sw.js` à mão; ícones em `icons/` gerados por `icons/gerar_icones.py` (Pillow: `python icons/gerar_icones.py icons`). Página: rede primeiro; ícones e PeerJS: cache primeiro. Arquivo novo que precise funcionar offline entra em `CORE` no `sw.js` e sobe `CACHE` (`conectcor-vN`) |
 | Solucionador / IA | código no thread principal | `solveBoard` e `aiThink` rodam num Web Worker montado com `fn.toString()`: precisam ser autocontidas (sem usar nada de fora delas) |
 
 ## Onde olhar

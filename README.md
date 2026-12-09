@@ -9,6 +9,8 @@ entre elas e, quando achar que o tabuleiro não tem mais solução, grite **“I
   internet (cada um no seu aparelho, com plateia).
 - 31 tabuleiros diferentes: formatos, pedras e peças já colocadas.
 - Funciona no computador, tablet e celular.
+- Dá para instalar como app (PWA): ícone na tela inicial e funciona sem internet (menos o modo online).
+  No Android/computador, botão “Instalar o jogo”; no iPhone, Safari → Compartilhar → Adicionar à Tela de Início.
 
 Tudo está em um único `index.html`. Para rodar localmente, basta abrir o arquivo no navegador
 (o modo online precisa ser servido por HTTP, por exemplo `python -m http.server`).

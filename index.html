@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#12141a">
+<meta name="theme-color" content="#101218">
 <title>ConectCor</title>
+<meta name="description" content="Ligue os pares de cores e grite “Impossível!” quando o tabuleiro travar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ConectCor">
 <style>
 :root{
   --bg:#101218; --panel:#1b1f28; --panel2:#252a35; --ink:#ece8e1; --muted:#9aa0ab; --line:#333a48;
@@ -16,6 +24,9 @@ html,body{margin:0;min-height:100%;overflow-x:hidden;overflow-x:clip}
 /* só no html: no body, overflow-x:hidden o torna uma área de rolagem própria e o
    overscroll-behavior impediria a rolagem de passar para a página */
 html{overscroll-behavior-y:none}
+body{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.installrow{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.installrow p{margin:0}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);
   background:radial-gradient(900px 600px at 15% -10%,#232a3a 0,transparent 60%),radial-gradient(800px 500px at 110% 110%,#2a2135 0,transparent 60%),var(--bg);
   background-attachment:fixed;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -40,7 +51,7 @@ b{color:#fff}
 .btn.ghost.small{box-shadow:none;padding:4px 6px}
 
 /* ---------- tela inicial ---------- */
-#setup{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:16px}
+#setup{display:grid;place-items:center;min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:16px}
 .setup-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 28px;max-width:640px;width:100%;box-shadow:0 20px 60px #0008}
 .logo{font-size:3rem;margin:0;line-height:1;letter-spacing:-.02em;font-weight:900}
 .logo span{display:inline-block;background:linear-gradient(90deg,#ff6b6b,#ff922b,#ffd43b,#51cf66,#22b8cf,#4dabf7,#b197fc);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -67,7 +78,7 @@ b{color:#fff}
 @media(max-width:560px){.form.three{grid-template-columns:1fr 1fr}.setup-card{padding:20px 18px}.logo{font-size:2.4rem}}
 
 /* ---------- jogo ---------- */
-#game{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#game{min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
 header.top{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;padding:10px 16px}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:12px;transition:.2s;min-width:0}
 .pcard.right{flex-direction:row-reverse;text-align:right}
@@ -238,6 +249,7 @@ aside.side{width:380px;flex:none;background:var(--panel);border:1px solid var(--
       <button class="btn ghost" id="btnDefaults">Voltar ao padrão</button>
     </div>
     <div class="row joinrow"><input id="joinCode" maxlength="5" placeholder="Código" autocomplete="off"><button class="btn" id="btnJoinCode">Entrar numa sala online</button></div>
+    <div class="installrow hidden" id="installRow"></div>
     <details class="boards" id="boardsBox">
       <summary id="boardsSum">Padrões de tabuleiro</summary>
       <p class="hint" id="modeHint"></p>
@@ -247,7 +259,7 @@ aside.side{width:380px;flex:none;background:var(--panel);border:1px solid var(--
 </section>
 
 <!-- ============ SALA ONLINE ============ -->
-<section id="lobby" class="hidden" style="display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:16px">
+<section id="lobby" class="hidden" style="display:grid;place-items:center;min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:16px">
   <div class="setup-card">
     <h1 class="logo" style="font-size:2.2rem">Conect<span>Cor</span> <small style="font-size:1rem;color:var(--muted)">online</small></h1>
     <div id="lobbyBody" style="margin-top:14px"></div>
@@ -942,7 +954,9 @@ function render(){
 }
 function sizeBoard(){
   if (!G?.W || $('#game').classList.contains('hidden')) return;
-  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  const bs = getComputedStyle(document.body);
+  const vw = document.documentElement.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
+  const vh = document.documentElement.clientHeight - parseFloat(bs.paddingTop) - parseFloat(bs.paddingBottom);
   const ar = G.W / G.H, wide = matchMedia('(min-width:1000px)').matches, phone = !matchMedia('(min-width:640px)').matches;
   const head = $('header.top').offsetHeight;
   const maxW = wide ? vw - 380 - 24 - 48 : vw - (phone ? 12 : 32);
@@ -1736,6 +1750,28 @@ async function aiProve(){
 }
 
 renderSetup();
+
+/* ---------- PWA: funciona sem internet e pode ser instalado como app ---------- */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEvt = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function renderInstall(){
+  const box = $('#installRow'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (standalone()) return box.classList.add('hidden');
+  if (installEvt) box.innerHTML = '<button class="btn" id="btnInstall">📲 Instalar o jogo</button><p class="hint" style="margin:0">Fica com ícone na tela inicial e abre mesmo sem internet.</p>';
+  else if (ios) box.innerHTML = '<p class="hint" style="margin:0">📲 <b>Instalar no iPhone/iPad:</b> no Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>';
+  else return box.classList.add('hidden');
+  box.classList.remove('hidden');
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; renderInstall(); });
+$('#installRow').addEventListener('click', async e => {
+  if (!e.target.closest('#btnInstall') || !installEvt) return;
+  installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; renderInstall();
+});
+renderInstall();
+
 { // aberto por um link de sala: ?sala=CODIGO
   const q = new URLSearchParams(location.search).get('sala');
   if (q && /^[A-Za-z0-9]{5}$/.test(q)){ JOIN_CODE = q.toUpperCase(); show('#lobby'); renderLobby(); }
