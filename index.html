@@ -12,7 +12,7 @@
   --p0:#ff6b6b; --p1:#4dabf7; --ok:#51cf66; --bad:#ff6b6b; --gold:#ffd43b;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;overflow-x:hidden}
+html,body{margin:0;min-height:100%;overflow-x:hidden;overscroll-behavior-y:none}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);
   background:radial-gradient(900px 600px at 15% -10%,#232a3a 0,transparent 60%),radial-gradient(800px 500px at 110% 110%,#2a2135 0,transparent 60%),var(--bg);
   background-attachment:fixed;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -51,6 +51,12 @@ b{color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .setup-card .row{margin-top:22px}
 .hint{font-size:.82rem;color:var(--muted);margin:14px 0 0;line-height:1.4}
+.boards{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.boards summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);padding:4px 0;user-select:none}
+.boards summary::-webkit-details-marker{display:none}
+.boards summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .2s;margin-right:2px}
+.boards[open] summary::before{transform:rotate(45deg)}
+.boards summary small{color:var(--muted);font-weight:600}
 .preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .mini{display:grid;gap:1px;width:54px;height:54px;align-content:center;justify-content:center}
 .mini i{display:block;border-radius:1px}
@@ -177,7 +183,11 @@ aside.side{width:380px;flex:none;background:var(--panel);border:1px solid var(--
   aside.side{padding:12px;gap:10px;border-radius:16px}
   .side h2{font-size:1.1rem}
   .side p{font-size:.92rem}
-  .side .muted.long{display:none}
+  .side .muted.long,.side span.long{display:none}
+  .side .proofacts{flex-direction:row;align-items:stretch;gap:6px}
+  .side .proofacts .btn.big{flex:1.4;padding:10px 8px;font-size:1rem}
+  .side .proofacts .row{flex:1;flex-wrap:nowrap;gap:6px}
+  .side .proofacts .row .btn{flex:1;padding:9px 6px}
   .chip{padding:4px 1px 3px;border-radius:10px}
   .chip .pc{width:26px;height:26px}
   .chip .pc span{font-size:12px}
@@ -225,8 +235,11 @@ aside.side{width:380px;flex:none;background:var(--panel);border:1px solid var(--
       <button class="btn ghost" id="btnDefaults">Voltar ao padrão</button>
     </div>
     <div class="row joinrow"><input id="joinCode" maxlength="5" placeholder="Código" autocomplete="off"><button class="btn" id="btnJoinCode">Entrar numa sala online</button></div>
-    <p class="hint" id="modeHint"></p>
-    <div class="preview" id="preview"></div>
+    <details class="boards" id="boardsBox">
+      <summary id="boardsSum">Padrões de tabuleiro</summary>
+      <p class="hint" id="modeHint"></p>
+      <div class="preview" id="preview"></div>
+    </details>
   </div>
 </section>
 
@@ -573,6 +586,7 @@ function renderSetup(){
     ? `Cada rodada sorteia um tabuleiro diferente: formatos, pedras (casas por onde nada passa) e às vezes peças já colocadas. O número de cores se ajusta ao tamanho.`
     : `Padrão do original: 7×7, 14 cores, linha de pelo menos 6 casas, 3 min por jogada, 5 min para provar, melhor de 5.`;
   $('#preview').innerHTML = v ? BOARDS.map(d => miniHTML(parseBoard(d))).join('') : '';
+  $('#boardsSum').innerHTML = v ? `Padrões de tabuleiro <small>(${BOARDS.length})</small>` : 'Sobre o tabuleiro clássico';
 }
 function readSetup(){
   cfg.names = [$('#name0').value.trim() || 'Jogador 1', vsAI() || cfg.opp === 'online' ? cfg.names[1] : ($('#name1').value.trim() || 'Jogador 2')];
@@ -929,7 +943,10 @@ function sizeBoard(){
   const ar = G.W / G.H, wide = matchMedia('(min-width:1000px)').matches, phone = !matchMedia('(min-width:640px)').matches;
   const head = $('header.top').offsetHeight;
   const maxW = wide ? vw - 380 - 24 - 48 : vw - (phone ? 12 : 32);
-  const maxH = wide ? vh - head - 28 : Math.max(240, vh - head - (phone ? 215 : 280));
+  let maxH = wide ? vh - head - 28 : Math.max(240, vh - head - (phone ? 215 : 280));
+  // no celular, encolhe um pouco o tabuleiro para ele e o painel caberem juntos na tela:
+  // assim ninguém precisa rolar a página (e a linha de cima não some sob a barra do celular)
+  if (phone) maxH = Math.min(maxH, Math.max(vh - head - $('#side').offsetHeight - 22, 0.78 * maxW / ar));
   const w = Math.floor(Math.min(maxW, maxH * ar, 900));
   const b = $('#board'); b.style.width = w + 'px'; b.style.height = Math.floor(w / ar) + 'px';
 }
@@ -1046,17 +1063,17 @@ function renderSide(){
   else if (G.phase === 'proof'){
     const P = G.proof, sg = singles();
     h += `<h2>${name(P.prover)}, prove!</h2>`;
-    h += `<p>${name(P.caller)} disse que é <b>impossível</b>. Ligue <b>todas</b> as cores arrastando de uma peça até o par dela.</p>`;
+    h += `<p>${name(P.caller)} disse que é <b>impossível</b>. Ligue <b>todas</b> as cores arrastando de uma peça até o par<span class="long"> dela</span>.</p>`;
     h += `<p class="muted long">Só horizontal/vertical, sem cruzar, sem passar por peças ou pedras, com pelo menos ${L} casas contando as pontas. Toque numa peça para redesenhar a linha dela.</p>`;
     if (sg.length){
-      h += `<p><b>Cores com uma peça só:</b> escolha a cor e toque numa casa livre para pôr o par.</p>`;
+      h += `<p><b>Cores com uma peça só:</b> escolha a cor e toque numa casa livre<span class="long"> para pôr o par</span>.</p>`;
       h += `<div class="tray">${sg.map(c => chipHTML(c, P.extra.some(x => x.c === c) ? 'mover' : '+ par', false)).join('')}</div>`;
     }
     const total = colorsOnBoard().length, ok = colorsOnBoard().filter(isComplete).length;
     h += `<p class="muted">Linhas completas: <b>${ok}</b> de ${total}.</p>`;
     if (P.errors.length) h += `<ul class="errs">${P.errors.map(e => `<li>${e}</li>`).join('')}</ul>`;
-    h += `<div class="actions"><button class="btn primary big" data-act="submit">Enviar prova</button>
-      <div class="row"><button class="btn" data-act="clearLines">Apagar linhas</button><button class="btn" data-act="giveup">Desistir</button></div></div>`;
+    h += `<div class="actions proofacts"><button class="btn primary big" data-act="submit">Enviar prova</button>
+      <div class="row"><button class="btn" data-act="clearLines">Apagar<span class="long"> linhas</span></button><button class="btn" data-act="giveup">Desistir</button></div></div>`;
   }
 
   else if (G.phase === 'roundEnd'){
