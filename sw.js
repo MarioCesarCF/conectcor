@@ -17,7 +17,9 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    // Outros jogos dividem este endereço (github.io): só mexe nos caches do ConectCor.
+    for (const k of await caches.keys())
+      if (k.startsWith('conectcor-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
