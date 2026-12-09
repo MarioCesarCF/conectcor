@@ -1,4 +1,4 @@
-# CLAUDE.md — Liga Cores
+# CLAUDE.md — ConectCor
 
 Jogo de tabuleiro em um único `index.html` (sem build, sem dependências locais) para jogar em
 família: mesmo aparelho, contra o computador (3 níveis) ou online pela internet.
@@ -26,6 +26,7 @@ Publicado no GitHub Pages: https://mariocesarcf.github.io/liga-cores/
 
 - Toda mudança de estado no anfitrião passa por `render()`, que agenda o envio do estado (`queueSnap`). Convidado nunca muda o estado do jogo: manda `netAct` e espera o estado de volta.
 - Dados vindos da rede são não confiáveis: valide índices/cores (ver `setProofFromNet`) e escape nomes com `esc`.
+- O jogo se chamava "Liga Cores": `ROOM_PREFIX` (`ligacores-v1-`) e a chave `ligacores.cfg` do localStorage ficam com o nome antigo de propósito (trocar quebra salas entre versões e apaga as configurações salvas).
 - Tabuleiro novo com peças prontas: confira com `solveBoard` que começa com solução.
 
 ## Verificação

@@ -1,4 +1,4 @@
-# Liga Cores
+# ConectCor
 
 Jogo de tabuleiro para jogar em família: coloque pares de peças coloridas imaginando as linhas
 entre elas e, quando achar que o tabuleiro não tem mais solução, grite **“Impossível!”**.
