@@ -12,7 +12,10 @@
   --p0:#ff6b6b; --p1:#4dabf7; --ok:#51cf66; --bad:#ff6b6b; --gold:#ffd43b;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;overflow-x:hidden;overscroll-behavior-y:none}
+html,body{margin:0;min-height:100%;overflow-x:hidden;overflow-x:clip}
+/* só no html: no body, overflow-x:hidden o torna uma área de rolagem própria e o
+   overscroll-behavior impediria a rolagem de passar para a página */
+html{overscroll-behavior-y:none}
 body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);
   background:radial-gradient(900px 600px at 15% -10%,#232a3a 0,transparent 60%),radial-gradient(800px 500px at 110% 110%,#2a2135 0,transparent 60%),var(--bg);
   background-attachment:fixed;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
